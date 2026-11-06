@@ -93,6 +93,17 @@ Die Vorberechnung ordnet die Knoten nach Wichtigkeit und **zieht** sie von unten
 Die Abfrage sucht dann von beiden Enden nur noch **aufwärts** in der Hierarchie und trifft sich an der wichtigsten Stelle der Route. Der Preis: Vorrechnen, feste Kosten - und ein Netz, das überhaupt eine Hierarchie hat.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/contraction-hierarchies-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine Routenplanung muss nicht jede Kreuzung ansehen. **Contraction Hierarchies** rechnen einmal vor: Die Kreuzungen werden nach Wichtigkeit geordnet und von unten nach oben **zusammengezogen**. Fällt eine Kreuzung weg, ersetzt eine **Abkürzung** die Wege über sie, außer ein **Zeuge**, ein anderer gleich kurzer Weg, macht sie überflüssig. Bei einer Anfrage sucht der Computer von Start und Ziel nur noch aufwärts und trifft sich an der wichtigsten Kreuzung der Route. Im echten Straßennetz von Toronto legt er dadurch weit weniger Kreuzungen fest als die Suche von beiden Enden. In Netzen ohne Hauptwege bringt das nichts, und ändern sich die Kosten, ist die Vorrechnung veraltet.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/contraction-hierarchies-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - viertes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Fortsetzung der Demo zur bidirektionalen Suche - **ein** Verfahren an einem wachsenden Beispiel. "
     "Die Schwächen von CH sind feste Kosten (nach einer Verkehrsänderung muss neu vorgerechnet werden) und die Abhängigkeit von der Form des Netzes. Das Verfahren folgt dem Kapitel 4.3.4 in *Optimization Algorithms* (A. Khamis) und der Arbeit von Geisberger et al. (2008); "
@@ -181,7 +192,7 @@ with st.sidebar:
                          help="Nach welcher Wichtigkeit die Knoten zusammengezogen werden. Die Richtigkeit hängt nie davon ab, nur die Zahl der Abkürzungen und der Aufwand. \"zufällig\" gibt es nur für kleine Netze (bis 500 Knoten): bei großen "
                               "explodieren die Abkürzungen und die Vorberechnung läuft Minuten. Auf dem Stadtnetz (16 × 16) braucht die zufällige Ordnung 2.0 Abkürzungen je Kante, die Kantendifferenz 0.6-0.7.")
     witness = st.selectbox("Zeugensuche (Knoten je Suche)", list(C.WITNESS_OPTIONS), key="witness_select", format_func=lambda k: C.WITNESS_LABELS[k],
-                           help="Wie viele Knoten eine Zeugensuche höchstens festlegt. Weniger Zeugen kosten nur Abkürzungen, nie Richtigkeit: in Toronto bei 1 / 5 / 20 / 200 Knoten 3.1 / 2.2 / 1.5 / 1.4 Abkürzungen je Kante.")
+                           help="Wie viele Knoten eine Zeugensuche höchstens festlegt. Weniger Zeugen kosten mehr Abkürzungen (Platz) und mehr Abfrageaufwand, nie Richtigkeit: in Toronto bei 1 / 5 / 20 / 200 Knoten 3.1 / 2.2 / 1.5 / 1.4 Abkürzungen je Kante.")
     if net_key in ("city", "random"):
         seed_widget("seed_input")
         seed = st.number_input("Zufalls-Seed", *bounds("seed_input"), key="seed_input", step=1)
@@ -421,6 +432,25 @@ st.caption("Die Nachbarn der Kürzeste-Wege-Linie sind inzwischen gebaut: Bellma
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/contraction-hierarchies-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein gerichtetes Netz mit nichtnegativen Kosten $c_e$ je Kante. Gesucht sind kürzeste Wege für viele Start-Ziel-Paare; dafür werden die Knoten einmal geordnet und zusammengezogen, damit die Abfrage nur aufwärts suchen muss.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | gerichteter Graph mit Knotenmenge $V$ und Kantenmenge $E$ |
+| $c_e$ | Kosten der Kante $e$, nicht negativ |
+| $r(v)$ | Rang des Knotens $v$ in der Ordnung des Zusammenziehens |
+| $u, v, w$ | Knoten; $v$ wird zusammengezogen, $u \to v \to w$ ist ein Weg über $v$ |
+| $G_i$ | Restgraph vor dem $i$-ten Zusammenziehen |
+| $ED(v)$ | Kantendifferenz: Abkürzungen minus wegfallende Kanten |
+| $G^{\uparrow}, G^{\downarrow}$ | Kanten zu höherem bzw. niedrigerem Rang |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/contraction-hierarchies-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Modell.** Gerichteter Graph $G=(V,E)$ mit Kosten $c_e \ge 0$. Eine **Ordnung** (Rang) $r: V \to \{1,\dots,n\}$ bestimmt die Reihenfolge des Zusammenziehens.

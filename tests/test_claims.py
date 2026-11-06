@@ -106,7 +106,8 @@ def test_net_comparison_claims():
 def test_witness_limit_claims():
     rows = {r["witness"]: r for r in ev.witness_comparison()}
     assert [rows[k]["shortcut_ratio"] for k in (1, 5, 20, 200)] == pytest.approx([3.1, 2.2, 1.5, 1.4], abs=0.06)
-    assert all(r["wrong"] == 0 for r in rows.values())                                                     # nie falsche Kosten, nur mehr Abkürzungen
+    assert all(r["wrong"] == 0 for r in rows.values())                                                     # nie falsche Kosten, aber mehr Abkürzungen ...
+    assert rows[1]["median_ch"] > rows[20]["median_ch"] and rows[1]["median_ch"] > rows[200]["median_ch"]   # ... und mehr festgelegte Knoten je Abfrage (Median 200 gegen 131 / 140,5)
 
 
 def test_stale_weights_claims():

@@ -154,7 +154,7 @@ def net_comparison(pairs=30, seeds=C.SWEEP_SEEDS):
 
 
 def witness_comparison(pairs=30):
-    """Die Zeugensuche begrenzen (Toronto Innenstadt): weniger Zeugen kosten Abkürzungen, nie Richtigkeit."""
+    """Die Zeugensuche begrenzen (Toronto Innenstadt): weniger Zeugen kosten Abkürzungen und Abfrageaufwand, nie Richtigkeit."""
     net = make_network("toronto")
     rows = []
     for limit in C.WITNESS_OPTIONS:
