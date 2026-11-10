@@ -164,7 +164,7 @@ with st.sidebar:
         st.session_state[KEPT["spread_slider"]] = spread
         seed_widget("blocked_slider")
         blocked = st.slider("Gesperrte Straßen [%]", *bounds("blocked_slider"), key="blocked_slider",
-                            help="Anteil der gesperrten Straßen (das Netz bleibt zusammenhängend). Gewinn gegen die bidirektionale Suche bei 0 / 20 / 60 %: 1.1-fach / 1.1-fach / 1.5-fach - im ausgedünnten Netz trägt die Hierarchie etwas mehr.")
+                            help="Anteil der gesperrten Straßen (das Netz bleibt zusammenhängend). Gewinn gegen die bidirektionale Suche bei 0 / 20 / 60 %: 1.1-fach / 1.1-fach / 1.5-fach - im ausgedünnten Netz bringt die Hierarchie etwas mehr.")
         st.session_state[KEPT["blocked_slider"]] = blocked
     else:
         side = int(st.session_state.get(KEPT["side_slider"], C.DEFAULT_SIDE))
@@ -364,7 +364,7 @@ if st.session_state.get("netcmp_on"):
     c1.plotly_chart(build_net_comparison(ncr), width="stretch", key="netcmp_chart")
     c2.table({"Netz": [{"city": "Stadtnetz", "toronto": "Toronto", "random": "Zufallsnetz"}[r["net"]] for r in ncr], "Abkürzungen je Kante": [f"{r['shortcut_ratio']:.2f}" for r in ncr],
               "Gewinn gegen bidirektional": [f"{r['gain_bi']:.1f}×" for r in ncr]})
-    st.caption(f"Median der festgelegten Knoten über 30 zufällige Paare; Stadtnetz und Zufallsnetz gemittelt über 5 feste Datensätze, Toronto einmal. Im echten **Straßennetz** ({by['toronto']['gain_bi']:.0f}× gegen die bidirektionale Suche) trägt die Hierarchie - "
+    st.caption(f"Median der festgelegten Knoten über 30 zufällige Paare; Stadtnetz und Zufallsnetz gemittelt über 5 feste Datensätze, Toronto einmal. Im echten **Straßennetz** ({by['toronto']['gain_bi']:.0f}× gegen die bidirektionale Suche) wirkt die Hierarchie - "
                f"üblicherweise erklärt durch wenige Hauptstraßen und viele Nebenstraßen. Im **Stadtnetz-Gitter** ({by['city']['gain_bi']:.1f}×) fehlt sie fast, im **Zufallsnetz** ({by['random']['gain_bi']:.1f}×) ganz: dort legt die CH-Abfrage im Median sogar mehr Knoten fest als die bidirektionale Suche, "
                f"und die Vorberechnung fügt {by['random']['shortcut_ratio']:.1f} Abkürzungen je Kante ein.")
 
