@@ -1,5 +1,5 @@
 """Prioritätswarteschlangen für Dijkstra (aus dijkstra-demo, hier nur die zwei Binärheap-Varianten), beide mit denselben Zählern: `pushes` (neue Einträge), `decrease_keys` (Schlüssel eines vorhandenen Knotens gesenkt), `pops` (entnommen),
-`work` (Schlüsselvergleiche; bei Dial: Eimerschritte). Beide liefern bei gleichen Eingaben dieselben Entfernungen.
+`work` (Schlüsselvergleiche; bei Dial: Bucket-Schritte). Beide liefern bei gleichen Eingaben dieselben Entfernungen.
 
 Schnittstelle: `push_or_decrease(node, key)`, `pop_min() -> (key, node)`, `peek_key()` (kleinster Schlüssel, inf wenn leer), `len(queue)`."""
 
