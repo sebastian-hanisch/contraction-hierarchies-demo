@@ -5,7 +5,7 @@
 Viertes Stück der **Kürzeste-Wege-Linie** der "Konzepte"-Reihe für die Website "Sebastian Hanisch – Operations Research und Machine Learning", Fortsetzung der [Demo zur bidirektionalen Suche](../bidirectional-demo):
 anders als die Fall-Demos im Portfolio (ein Anwendungsfall, mehrere Verfahren im Vergleich) zeigt diese Demo **ein** Verfahren – **Contraction Hierarchies (CH)** – an einem wachsenden Beispiel.
 Die bidirektionale Suche beginnt jede Anfrage von vorn und legt im Toronto-Netz für ein Paar mehrere tausend Knoten fest. CH **rechnet einmal vor**: die Knoten werden nach Wichtigkeit geordnet und von unten nach oben **zusammengezogen**,
-wobei **Abkürzungen** die Wege über den entfernten Knoten ersetzen – außer ein **Zeuge** (ein gleich kurzer anderer Weg) macht sie überflüssig. Die Abfrage sucht dann von beiden Enden nur noch **aufwärts** in der Hierarchie.
+wobei **Abkürzungen** (englisch Shortcuts) die Wege über den entfernten Knoten ersetzen – außer ein **Zeuge** (englisch Witness: ein gleich kurzer anderer Weg) macht sie überflüssig. Die Abfrage sucht dann von beiden Enden nur noch **aufwärts** in der Hierarchie.
 Der Preis: Vorrechnen, feste Kosten – und ein Netz, das überhaupt eine Hierarchie hat.
 
 **Einordnung in die Reihe (die Kanten des Graphen):** CH setzt an der Schwäche der bidirektionalen Suche an ("jede Anfrage beginnt von vorn"), seine Abfrage ist selbst eine bidirektionale Dijkstra-Suche.

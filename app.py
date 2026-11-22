@@ -89,7 +89,7 @@ st.title("🛣️ Contraction Hierarchies – erst vorrechnen, dann blitzschnell
 st.markdown(
     """
 Die bidirektionale Suche legt für ein Paar im Toronto-Netz mehrere tausend Knoten fest, und die nächste Anfrage beginnt wieder bei null. **Contraction Hierarchies (CH)** kehren das um: einmal **vorrechnen**, danach ist jede Anfrage winzig.
-Die Vorberechnung ordnet die Knoten nach Wichtigkeit und **zieht** sie von unten nach oben **zusammen**: wird ein Knoten entfernt, ersetzt eine **Abkürzung** die Wege, die über ihn führten - es sei denn, ein **Zeuge** (ein anderer, gleich kurzer Weg) macht sie überflüssig.
+Die Vorberechnung ordnet die Knoten nach Wichtigkeit und **zieht** sie von unten nach oben **zusammen**: wird ein Knoten entfernt, ersetzt eine **Abkürzung** (englisch Shortcut) die Wege, die über ihn führten - es sei denn, ein **Zeuge** (englisch Witness: ein anderer, gleich kurzer Weg) macht sie überflüssig.
 Die Abfrage sucht dann von beiden Enden nur noch **aufwärts** in der Hierarchie und trifft sich an der wichtigsten Stelle der Route. Der Preis: Vorrechnen, feste Kosten - und ein Netz, das überhaupt eine Hierarchie hat.
 """
 )
@@ -113,7 +113,7 @@ st.caption(
 with st.expander("So funktioniert Contraction Hierarchies", expanded=True):
     st.markdown(
         """
-1. **Ordnen:** jeder Knoten bekommt eine Wichtigkeit, zum Beispiel die **Kantendifferenz**: wie viele Abkürzungen würde sein Zusammenziehen kosten, verglichen mit den Kanten, die dabei wegfallen? Wer wenig kostet, kommt zuerst dran.
+1. **Ordnen:** jeder Knoten bekommt eine Wichtigkeit, zum Beispiel die **Kantendifferenz** (Edge Difference): wie viele Abkürzungen würde sein Zusammenziehen kosten, verglichen mit den Kanten, die dabei wegfallen? Wer wenig kostet, kommt zuerst dran.
 2. **Zusammenziehen:** für jedes Paar Eingangs- und Ausgangsnachbar $u \\to v \\to w$ des Knotens $v$ läuft eine kleine **Zeugensuche** (Dijkstra ohne $v$). Findet sie einen Weg $u \\to w$ höchstens so teuer wie über $v$, ist nichts zu tun - sonst kommt die **Abkürzung** $u \\to w$ hinzu (Kosten der beiden Kanten, Mittelknoten $v$).
    $v$ bekommt seinen Rang, alle Kanten von und zu $v$ gehören ab jetzt zur Hierarchie.
 3. **Abfrage:** vorwärts von $s$ nur auf Kanten zu **höherem** Rang, rückwärts von $t$ ebenfalls nur aufwärts. Die beste Summe an einem Knoten, den beide erreichen, ist die Route - sie hat eine Form wie ein Berg: erst hinauf, dann hinunter.
@@ -304,7 +304,7 @@ st.markdown("---")
 # --- Erst vorrechnen, dann blitzschnell fragen ----------------------------------------------------------------------------------------------
 
 st.markdown("## 🎯 Erst vorrechnen, dann blitzschnell fragen")
-st.caption("**Festgelegt** = Knoten, die eine Suche bis zum Ziel festlegt - der Aufwand einer Suche, plattformfest. Laufzeiten stehen nur als Messwerte im Vergleich unten. Die drei Verfahren liefern dieselben Kosten (in jedem Lauf geprüft).")
+st.caption("**Festgelegt** (englisch settled) = Knoten, die eine Suche bis zum Ziel festlegt - der Aufwand einer Suche, plattformfest. Laufzeiten stehen nur als Messwerte im Vergleich unten. Die drei Verfahren liefern dieselben Kosten (in jedem Lauf geprüft).")
 if not m["reachable"]:
     st.warning("⚠️ Das Ziel ist vom Start aus nicht erreichbar - alle drei Verfahren melden das ausdrücklich, statt eine Route zu erfinden.")
 else:
@@ -330,7 +330,7 @@ else:
     if ps["n_pairs"]:
         p1, p2, p3, p4 = st.columns(4)
         p1.metric("Gewinn gegen bidirektional (Median)", f"{ps['gain_bi_median']:.1f}×", delta=f"10 %–90 %: {ps['gain_bi_p10']:.1f}×–{ps['gain_bi_p90']:.1f}×", delta_color="off",
-                  help=f"Festgelegte Knoten der bidirektionalen Suche geteilt durch die der CH-Abfrage, über {ps['n_pairs']} zufällige erreichbare Paare.")
+                  help=f"Gewinn (Speedup): festgelegte Knoten der bidirektionalen Suche geteilt durch die der CH-Abfrage, über {ps['n_pairs']} zufällige erreichbare Paare.")
         p2.metric("Gewinn gegen Dijkstra (Median)", f"{ps['gain_uni_median']:.1f}×")
         p3.metric("Paare ohne Gewinn", _pct(ps["share_no_gain_bi"]), help="Anteil der Paare, in denen die CH-Abfrage nicht weniger festlegt als die bidirektionale Suche.")
         p4.metric("Falsche Kosten", f"{ps['wrong']}", help="Zahl der Paare, in denen CH andere Kosten als Dijkstra liefert - immer 0.")
@@ -455,8 +455,8 @@ with st.expander("📐 Mathematische Formulierung"):
         r"""
 **Modell.** Gerichteter Graph $G=(V,E)$ mit Kosten $c_e \ge 0$. Eine **Ordnung** (Rang) $r: V \to \{1,\dots,n\}$ bestimmt die Reihenfolge des Zusammenziehens.
 
-**Zusammenziehen.** Beim Zusammenziehen von $v$ (im Restgraphen $G_i$) wird für jedes Paar $u \to v \to w$ mit $u \ne w$ geprüft, ob es in $G_i \setminus \{v\}$ einen Weg $u \leadsto w$ mit Kosten $\le c(u,v)+c(v,w)$ gibt (**Zeuge**).
-Wenn nicht, kommt die Kante $(u,w)$ mit Kosten $c(u,v)+c(v,w)$ und Mittelknoten $v$ hinzu. $G_{i+1}$ ist $G_i \setminus \{v\}$ plus diese Abkürzungen. **Invariante:** die Entfernungen zwischen den verbleibenden Knoten sind in $G_{i+1}$ dieselben wie in $G_i$.
+**Zusammenziehen.** Beim Zusammenziehen von $v$ (im Restgraphen $G_i$) wird für jedes Paar $u \to v \to w$ mit $u \ne w$ geprüft, ob es in $G_i \setminus \{v\}$ einen Weg $u \leadsto w$ mit Kosten $\le c(u,v)+c(v,w)$ gibt (**Zeuge**, Witness).
+Wenn nicht, kommt die Kante $(u,w)$ mit Kosten $c(u,v)+c(v,w)$ und Mittelknoten $v$ hinzu (Abkürzung, Shortcut). $G_{i+1}$ ist $G_i \setminus \{v\}$ plus diese Abkürzungen. **Invariante:** die Entfernungen zwischen den verbleibenden Knoten sind in $G_{i+1}$ dieselben wie in $G_i$.
 Eine Zeugensuche darf nach beliebig wenigen Schritten abbrechen: dann fehlt ein Zeuge, und eine überflüssige Abkürzung entsteht - die Invariante bleibt.
 
 **Hierarchie.** $G^{+}$ = alle Kanten von $G$ und alle Abkürzungen; jede Kante liegt beim Zusammenziehen ihres niedriger gerankten Endknotens fest. $G^{\uparrow}$ enthält die Kanten $(u,v)$ mit $r(u)<r(v)$, $G^{\downarrow}$ die mit $r(u)>r(v)$.
