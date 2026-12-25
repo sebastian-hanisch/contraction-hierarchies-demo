@@ -125,3 +125,10 @@ def test_shortcuts_never_change_the_answer_only_the_effort(toronto):
     net, h = toronto
     ps = ev.pair_stats(net, h, 40, 9)
     assert ps["wrong"] == 0 and ps["median_ch"] < ps["median_bi"] < ps["median_uni"]
+
+
+def test_toronto_gain_depends_on_the_drawn_pairs(toronto):
+    # README und App: über 12 Ziehungen von je 30 Paaren liegt der Median-Gewinn zwischen 13- und 21-fach.
+    net, h = toronto
+    medians = [ev.pair_stats(net, h, 30, seed)["gain_bi_median"] for seed in range(12)]
+    assert min(medians) == pytest.approx(13.3, abs=0.3) and max(medians) == pytest.approx(21.3, abs=0.3)

@@ -106,8 +106,8 @@ Eine Routenplanung muss nicht jede Kreuzung ansehen. **Contraction Hierarchies**
 # erklaerseite:einfach:end
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - viertes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Fortsetzung der Demo zur bidirektionalen Suche - **ein** Verfahren an einem wachsenden Beispiel. "
-    "Die Schwächen von CH sind feste Kosten (nach einer Verkehrsänderung muss neu vorgerechnet werden) und die Abhängigkeit von der Form des Netzes. Das Verfahren folgt dem Kapitel 4.3.4 in *Optimization Algorithms* (A. Khamis) und der Arbeit von Geisberger et al. (2008); "
-    "Netze und Zahlen dieser Demo sind eigene Graphen und Messungen sowie OpenStreetMap-Daten."
+    "Die Schwächen von CH sind feste Kosten (nach einer Verkehrsänderung muss neu vorgerechnet werden) und die Abhängigkeit von der Form des Netzes. Das Verfahren ist eine vereinfachte Fassung von Geisberger, Sanders, Schultes und Delling (2008): die Wichtigkeit ist eine einfache Summe aus Kantendifferenz und Zahl der schon zusammengezogenen Nachbarn (die Arbeit gewichtet mehrere Merkmale), "
+    "die Zeugensuche endet an einer Kostengrenze oder nach einer festen Zahl festgelegter Knoten (ohne Hop-Limit), und die Abfrage nutzt kein Stall-on-Demand. Netze und Zahlen dieser Demo sind eigene Graphen und Messungen sowie OpenStreetMap-Daten."
 )
 
 with st.expander("So funktioniert Contraction Hierarchies", expanded=True):
@@ -365,7 +365,7 @@ if st.session_state.get("netcmp_on"):
     c2.table({"Netz": [{"city": "Stadtnetz", "toronto": "Toronto", "random": "Zufallsnetz"}[r["net"]] for r in ncr], "Abkürzungen je Kante": [f"{r['shortcut_ratio']:.2f}" for r in ncr],
               "Gewinn gegen bidirektional": [f"{r['gain_bi']:.1f}×" for r in ncr]})
     st.caption(f"Median der festgelegten Knoten über 30 zufällige Paare; Stadtnetz und Zufallsnetz gemittelt über 5 feste Datensätze, Toronto einmal. Im echten **Straßennetz** ({by['toronto']['gain_bi']:.0f}× gegen die bidirektionale Suche) wirkt die Hierarchie - "
-               f"üblicherweise erklärt durch wenige Hauptstraßen und viele Nebenstraßen. Im **Stadtnetz-Gitter** ({by['city']['gain_bi']:.1f}×) fehlt sie fast, im **Zufallsnetz** ({by['random']['gain_bi']:.1f}×) ganz: dort legt die CH-Abfrage im Median sogar mehr Knoten fest als die bidirektionale Suche, "
+               f"eine naheliegende Erklärung (Deutung, nicht getrennt gemessen): wenige Hauptstraßen und viele Nebenstraßen. Im **Stadtnetz-Gitter** ({by['city']['gain_bi']:.1f}×) fehlt sie fast, im **Zufallsnetz** ({by['random']['gain_bi']:.1f}×) ganz: dort legt die CH-Abfrage im Median sogar mehr Knoten fest als die bidirektionale Suche, "
                f"und die Vorberechnung fügt {by['random']['shortcut_ratio']:.1f} Abkürzungen je Kante ein.")
 
 st.markdown("---")
@@ -421,8 +421,8 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Die Kosten ändern sich nicht** | Toronto: schon bei 2 % teureren Kanten stimmen bei 78 % der Paare die berichteten Kosten nicht mehr, bei 60 % ist die Route nicht mehr die kürzeste; bei 20 % teureren Kanten sind es 100 % und 95 %. Neu vorrechnen dauert Sekunden. | angepasste Hierarchien für wechselnde Kosten (Customizable Contraction Hierarchies, gebaut) |
-| **Das Netz hat eine Hierarchie** | Toronto: im Median 21-fach weniger festgelegte Knoten als bidirektional. Stadtnetz-Gitter: 1.1-fach. Zufallsnetz: 0.5-fach - die CH-Abfrage legt fast doppelt so viele Knoten fest, die Vorberechnung fügt 1.9 Abkürzungen je Kante ein. | (die Form des Netzes entscheidet) |
+| **Die Kosten ändern sich nicht** | Toronto: schon bei 2 % teureren Kanten stimmen bei 78 % der Paare die berichteten Kosten nicht mehr, bei 60 % der Paare ist die Route nicht mehr die kürzeste; bei 20 % teureren Kanten sind es 100 % und 95 %. Neu vorrechnen dauert Sekunden. | angepasste Hierarchien für wechselnde Kosten (Customizable Contraction Hierarchies, gebaut) |
+| **Das Netz hat eine Hierarchie** | Toronto: im Median 13- bis 21-fach weniger festgelegte Knoten als bidirektional (12 Ziehungen von je 30 Paaren). Stadtnetz-Gitter: 1.1-fach. Zufallsnetz: 0.5-fach - die CH-Abfrage legt fast doppelt so viele Knoten fest, die Vorberechnung fügt 1.9 Abkürzungen je Kante ein. | (die Form des Netzes entscheidet) |
 | **Vorrechnen lohnt sich** | Die Vorberechnung kostet Sekunden und Speicher für die Abkürzungen (Toronto: 1.4 je Kante); erst nach vielen Anfragen ist sie ausgeglichen (Messwert im Kernabschnitt); für wenige Anfragen lohnt sie sich nicht. | |
 | **Nur Start-Ziel-Anfragen** | CH beantwortet ein Paar nach dem anderen; für die Entfernungen zwischen **allen** Paaren gibt es andere Verfahren. | **Floyd-Warshall**, **Johnson** |
 """
@@ -463,12 +463,13 @@ Eine Zeugensuche darf nach beliebig wenigen Schritten abbrechen: dann fehlt ein 
 
 **Abfrage und Richtigkeit.** Die Abfrage läuft vorwärts auf $G^{\uparrow}$ ab $s$ und rückwärts auf den umgedrehten Kanten von $G^{\downarrow}$ ab $t$. **Beweisidee:** zu einer kürzesten Route $P$ von $s$ nach $t$ sei $x$ der Knoten mit dem höchsten Rang auf $P$.
 Liegt auf $P$ ein Knoten $y$ mit niedrigerem Rang als beide Nachbarn $u,w$ auf $P$, wurde $y$ vor $u$ und $w$ zusammengezogen: entweder gibt es die Abkürzung $u \to w$ mit gleichen Kosten oder einen Zeugen, der $P$ nicht verlängert. Ersetzt man wiederholt so, entsteht eine Route derselben Länge,
-die erst steigt und dann fällt, mit $x$ als Spitze. Diese Route findet die Abfrage: der Teil $s \leadsto x$ liegt in $G^{\uparrow}$, der Teil $x \leadsto t$ (rückwärts gelesen) ebenfalls. Der Abbruch, wenn der kleinste Schlüssel einer Seite die beste bisherige Route erreicht, ist wie bei der bidirektionalen Suche zulässig.
+die erst steigt und dann fällt, mit $x$ als Spitze. Diese Route findet die Abfrage: der Teil $s \leadsto x$ liegt in $G^{\uparrow}$, der Teil $x \leadsto t$ (rückwärts gelesen) ebenfalls. Jede Seite bricht ab, wenn ihr kleinster Schlüssel die beste bisherige Route erreicht (Geisberger u. a. 2008): ein später festgelegter Knoten dieser Seite kann keine kürzere Route mehr liefern.
+Anders als bei der gewöhnlichen bidirektionalen Suche genügt die Summe beider kleinsten Schlüssel hier nicht, weil sich die beiden Aufwärtssuchen nicht in der Mitte treffen müssen.
 Kein anderer Knoten kann eine kürzere Route liefern, weil jede Route über $G^{+}$ eine echte Route in $G$ ist (Auspacken der Abkürzungen).
 
 **Wichtigkeit.** Kantendifferenz $ED(v)=\#\text{Abkürzungen}(v)-\bigl(\deg_{\text{ein}}(v)+\deg_{\text{aus}}(v)\bigr)$, dazu die Zahl schon zusammengezogener Nachbarn. Die träge Variante berechnet die Wichtigkeit erst beim Entnehmen neu.
-**Warum Gitter und Zufallsgraphen kaum eine Hierarchie haben** (übliche Erklärung aus der Literatur, hier nur an den Messungen oben belegt, nicht getrennt geprüft): in einem Straßennetz mit wenigen Hauptstraßen liegen viele Wege über wenige Knoten (kleine Trennmengen, kleine "Autobahndimension"); in Gittern und Zufallsgraphen gibt es solche Engstellen nicht,
-jedes Zusammenziehen erzeugt viele Abkürzungen, und die Abfrage muss viele Knoten aufwärts absuchen.
+**Warum Gitter und Zufallsgraphen hier weniger gewinnen** (Deutung dieser Demo, nicht getrennt gemessen): in einem Straßennetz mit wenigen Hauptstraßen liegen viele Wege über wenige Knoten; im erzeugten Gitter und Zufallsnetz fehlen solche ausgezeichneten Knoten eher,
+und die Abfrage muss viele Knoten aufwärts absuchen.
 
 Implementiert in `ch_graph.py` (CSR-Graph), `ch_queues.py` (Warteschlangen), `ch_bd.py` (Dijkstra und bidirektionale Suche aus dem vorigen Stück), `ch_algorithm.py` (Zusammenziehen, Zeugensuche, Ordnungen, Abfrage, Auspacken), `ch_scenario.py` (Netze), `ch_evaluation.py` (Kennzahlen, Experimente).
         """

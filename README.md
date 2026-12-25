@@ -22,12 +22,14 @@ bfs-demo (Wurzel: Kanten zählen, nicht Kosten)                              [ge
 
 | Bestandteil | Quelle |
 |---|---|
-| Verfahren (Ordnen, Zusammenziehen mit Zeugensuche, Aufwärts-Abfrage) | Idee aus *Optimization Algorithms* (A. Khamis), Kap. 4.3.4, und der Arbeit von Geisberger, Sanders, Schultes und Delling (2008); Umsetzung, Ordnungen, Zeugengrenze und Auspacken sind **eigen** |
+| Verfahren (Ordnen, Zusammenziehen mit Zeugensuche, Aufwärts-Abfrage) | Geisberger, Sanders, Schultes und Delling, *Contraction Hierarchies* (WEA 2008, frei beim KIT), **vereinfacht** (Unterschiede unten); die Anregung zum Stück stammt aus *Optimization Algorithms* (A. Khamis). Die Umsetzung ist **eigen** |
 | Zahlen dieser Demo | **eigene Messungen** an eigenen Netzen, nicht die Zahlen der Quellen |
-| **Kleines Netz**, Zufallsnetz, Stadtnetz | eigene Graphen und Erzeuger (Netze "in der Art des" Beispiels aus dem Buch) |
+| **Kleines Netz**, Zufallsnetz, Stadtnetz | eigene Graphen und Erzeuger |
 | **Toronto Innenstadt** | **echte OpenStreetMap-Daten**: befahrbares Netz im 9-km-Umkreis der City Hall (10 153 Knoten, 26 985 gerichtete Kanten), einmalig geholt (`tools/fetch_osm.py`), fest in `data/toronto_downtown.json`, Kosten in der App auf ganze Meter gerundet |
 
 Aus den Büchern stammt nur die Idee; Text, Abbildungen, Code, Graphen und Zahlen der Bücher sind nicht übernommen.
+
+**Unterschiede zu Geisberger u. a. (2008):** (1) Die Wichtigkeit ist die einfache Summe aus Kantendifferenz und Zahl der schon zusammengezogenen Nachbarn; die Arbeit bildet eine gewichtete Summe aus mehreren Merkmalen. (2) Von den Auffrischverfahren der Arbeit (träges Prüfen beim Entnehmen, Neuberechnen der Nachbarn, regelmäßiges Neuberechnen aller) nutzt jede Variante hier höchstens eines. (3) Die Zeugensuche endet an einer Kostengrenze oder nach einer festen Zahl festgelegter Knoten, ein Hop-Limit gibt es nicht. (4) Die Abfrage nutzt kein Stall-on-Demand. Die Zahlen dieser Demo gelten für die vereinfachte Fassung, nicht für das Verfahren der Arbeit.
 
 **Daten und Lizenz:** Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), Open Database License (ODbL) 1.0. `data/toronto_downtown.json` ist ein Auszug daraus und steht deshalb ebenfalls unter der ODbL – siehe [data/LICENSE-ODbL.md](data/LICENSE-ODbL.md).
 
@@ -36,12 +38,12 @@ Aus den Büchern stammt nur die Idee; Text, Abbildungen, Code, Graphen und Zahle
 | Frage | Ergebnis |
 |---|---|
 | Kleines Netz (8 Orte) | ⚠️ Beim Zusammenziehen entstehen **6 gerichtete Abkürzungen** (drei Paare), an mehreren Stellen genügt ein Umweg als Zeuge – aber die CH-Abfrage legt **8** Knoten fest, die bidirektionale Suche 7: bei acht Orten lohnt sich das Vorrechnen nicht |
-| Gewinn im echten Toronto-Netz | ✅ Median **21-fach** weniger festgelegte Knoten als bidirektional (Mittel über 30 Paare), für das gezeigte Paar **176** gegen 3 547 (bidirektional) und 6 093 (Dijkstra); dafür 37 340 Abkürzungen (**1.4 je Kante**), Vorberechnung etwa 3 Sekunden (Messwert) |
+| Gewinn im echten Toronto-Netz | ✅ Median **21-fach** weniger festgelegte Knoten als bidirektional in der gezeigten Ziehung von 30 Paaren; über 12 Ziehungen von je 30 Paaren liegt der Median zwischen **13- und 21-fach**. Für das gezeigte Paar **176** gegen 3 547 (bidirektional) und 6 093 (Dijkstra); dafür 37 340 Abkürzungen (**1.4 je Kante**), Vorberechnung etwa 3 Sekunden (Messwert) |
 | Stadtnetz (Gitter) | ⚠️ im Mittel über fünf Netze nur **1.1-fach**; für das gezeigte Paar 51 statt 126 (bidirektional) und 241 (Dijkstra). Reichweite 1.0 / 1.5 / 2.3 / 3.2 → 3.3- / 1.9- / 1.1- / 0.9-fach; Größe 10 / 20 / 30 → 0.8- / 1.1- / 1.4-fach |
 | Zufallsnetz | ❌ **0.5-fach**: die CH-Abfrage legt im Median fast doppelt so viele Knoten fest wie die bidirektionale Suche, die Vorberechnung fügt **1.9 Abkürzungen je Kante** ein; mittlerer Grad 2.5 / 4 / 6 → 1.2- / 0.6- / 0.4-fach |
 | Ordnung der Knoten (Stadtnetz 16 × 16) | ⚠️ zufällige Ordnung **2.0** Abkürzungen je Kante gegen **0.6–0.7** bei Kantendifferenz; "nur Grad" braucht sogar weniger Abkürzungen (0.4), aber die Abfrage legt mehr Knoten fest. In Toronto lief die zufällige Ordnung in einem einzigen Versuch nach 280 Sekunden nicht durch – deshalb gibt es sie dort nicht zur Auswahl (Messung einmalig, nicht in den Tests) |
 | Zeugengrenze (Toronto) | ✅ bei 1 / 5 / 20 / 200 Knoten je Zeugensuche **3.1 / 2.2 / 1.5 / 1.4** Abkürzungen je Kante – und **nie** falsche Kosten: weniger Zeugen kosten Platz und Abfrageaufwand, nicht Richtigkeit (festgelegte Knoten je Abfrage im Median 200 / 175,5 / 131 / 140,5) |
-| Verkehr ändert sich (Toronto) | ❌ schon bei **2 %** verdoppelten Kanten stimmen bei etwa **78 %** von 40 Paaren die berichteten Kosten nicht mehr und bei **60 %** ist die Route nicht mehr die kürzeste (im Mittel 2 % zu lang); bei 20 % sind es 100 % und 95 %. Neu vorrechnen (etwa 3 Sekunden) macht alle 40 Paare wieder exakt |
+| Verkehr ändert sich (Toronto) | ❌ schon bei **2 %** verdoppelten Kanten stimmen bei etwa **78 %** von 40 Paaren die berichteten Kosten nicht mehr und bei **60 %** der Paare ist die Route nicht mehr die kürzeste (im Mittel 2 % zu lang); bei 20 % sind es 100 % und 95 %. Neu vorrechnen (etwa 3 Sekunden) macht alle 40 Paare wieder exakt |
 | Korrektheit | ✅ die CH-Abfrage liefert auf jedem geprüften Paar (alle Netze, alle Ordnungen, alle Zeugengrenzen) exakt die Kosten von einseitigem Dijkstra und networkx |
 
 Die Zahl der festgelegten Knoten ist der Aufwand der Suche und plattformfest. Laufzeiten stehen in der App nur als Messwerte (reines Python); der Break-even – ab wie vielen Anfragen sich das Vorrechnen gegenüber Dijkstra ausgleicht – ist ein Messwert dieses Rechners und wird nirgends behauptet oder getestet.
